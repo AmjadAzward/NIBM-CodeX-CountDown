@@ -1,0 +1,603 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>IEEE NIBM Hackathon Countdown</title>
+    <!-- Use a professional font and load Tailwind CSS for modern styling -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @keyframes background-pan {
+            from {
+                background-position: 0% 0%;
+            }
+            to {
+                background-position: 100% 100%;
+            }
+        }
+        
+        @keyframes pulse-glow {
+            0% {
+                filter: drop-shadow(0 0 5px rgba(88, 166, 255, 0.5));
+            }
+            50% {
+                filter: drop-shadow(0 0 15px rgba(88, 166, 255, 0.9));
+            }
+            100% {
+                filter: drop-shadow(0 0 5px rgba(88, 166, 255, 0.5));
+            }
+        }
+        
+        body {
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(-45deg, #0d1117, #161b22, #0d1117);
+            background-size: 400% 400%;
+            animation: background-pan 20s ease infinite;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            color: #e6e6e6;
+            /* Light text color */
+            padding: 1rem;
+        }
+        
+        .card {
+            background-color: rgba(22, 27, 34, 0.9);
+            /* Slightly lighter card background with transparency */
+            border: 1px solid #30363d;
+            border-radius: 1.5rem;
+            padding: 2.5rem;
+            max-width: 900px;
+            width: 100%;
+            backdrop-filter: blur(10px);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+            text-align: center;
+        }
+        
+        .logo-container {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            margin-bottom: 2rem;
+            gap: 1rem;
+        }
+        
+        .countdown-title {
+            font-size: 2.5rem;
+            font-weight: 700;
+            color: #c9d1d9;
+            margin-bottom: 1rem;
+            line-height: 1.2;
+        }
+        
+        .countdown-subtitle {
+            font-size: 1.1rem;
+            color: #8b949e;
+            margin-bottom: 2rem;
+        }
+        
+        .timer-container {
+            display: flex;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 2rem;
+            margin-bottom: 2.5rem;
+        }
+        
+        .timer-unit {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+        
+        .timer-box {
+            position: relative;
+            width: 150px;
+            height: 150px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background-color: transparent;
+        }
+        
+        .timer-box svg {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            transform: rotate(-90deg);
+        }
+        
+        .timer-box svg circle {
+            fill: none;
+            stroke-width: 8;
+            stroke-linecap: round;
+        }
+        
+        #hours-progress,
+        #minutes-progress,
+        #seconds-progress {
+            animation: pulse-glow 3s infinite ease-in-out;
+            transition: stroke-dashoffset 0.5s ease-in-out;
+        }
+        
+        .timer-box .timer-value {
+            font-size: 4rem;
+            font-weight: 700;
+            color: #58a6ff;
+            line-height: 1;
+            transition: color 0.3s ease;
+            position: relative;
+            z-index: 10;
+        }
+        
+        .timer-label {
+            font-size: 0.9rem;
+            color: #8b949e;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            margin-top: 0.5rem;
+            text-align: center;
+        }
+        /* New styling for the side-by-side date and time inputs with icons */
+        
+        .input-group {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 2rem;
+            text-align: left;
+            margin-bottom: 2rem;
+        }
+        
+        .input-field-container {
+            display: flex;
+            flex-direction: column;
+        }
+        
+        .input-label {
+            font-size: 0.9rem;
+            font-weight: 600;
+            color: #c9d1d9;
+            margin-bottom: 0.5rem;
+        }
+        
+        .input-field-wrapper {
+            display: flex;
+            gap: 1rem;
+        }
+        
+        .input-with-icon {
+            position: relative;
+            display: flex;
+            align-items: center;
+            background-color: #0d1117;
+            border: 1px solid #30363d;
+            border-radius: 9999px;
+            /* This makes it a pill shape */
+            padding-right: 2.5rem;
+            /* Make space for the icon */
+            cursor: pointer;
+            /* Add a pointer cursor to indicate clickability */
+        }
+        
+        .input-with-icon .input-field {
+            background-color: transparent;
+            border: none;
+            padding: 0.75rem 1rem;
+            font-size: 1rem;
+            color: #c9d1d9;
+            transition: all 0.2s ease-in-out;
+            -webkit-appearance: none;
+            /* Hide the native calendar/clock icon */
+            -moz-appearance: none;
+            appearance: none;
+            cursor: pointer;
+            /* Keep the cursor for the text input area */
+        }
+        /* This is the key part to hide the native icon for different browsers */
+        
+        input[type="date"]::-webkit-calendar-picker-indicator,
+        input[type="time"]::-webkit-calendar-picker-indicator {
+            background: transparent;
+            color: transparent;
+            cursor: pointer;
+            width: 100%;
+            height: 100%;
+            opacity: 0;
+            position: absolute;
+            top: 0;
+            left: 0;
+        }
+        
+        .input-with-icon .input-field:focus {
+            outline: none;
+        }
+        
+        .input-with-icon .input-icon {
+            position: absolute;
+            right: 0.75rem;
+            color: #58a6ff;
+            font-size: 1.25rem;
+        }
+        
+        .input-field-container:focus-within .input-with-icon {
+            border-color: #58a6ff;
+            box-shadow: 0 0 0 2px rgba(88, 166, 255, 0.3);
+        }
+        
+        .btn-container {
+            display: flex;
+            justify-content: center;
+            gap: 1rem;
+        }
+        
+        .btn {
+            padding: 0.75rem 2rem;
+            border-radius: 0.5rem;
+            font-weight: 600;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: background 0.3s ease, transform 0.2s ease;
+            border: none;
+        }
+        
+        .btn-start {
+            background: linear-gradient(45deg, #238636, #2ea043);
+            color: white;
+            box-shadow: 0 5px 15px rgba(35, 134, 54, 0.3);
+        }
+        
+        .btn-start:hover {
+            background: linear-gradient(45deg, #2ea043, #238636);
+            transform: translateY(-2px);
+        }
+        
+        .btn-start:active {
+            transform: translateY(0);
+            box-shadow: 0 2px 10px rgba(35, 134, 54, 0.5);
+        }
+        
+        .btn-stop {
+            background: linear-gradient(45deg, #b91c1c, #dc2626);
+            color: white;
+            box-shadow: 0 5px 15px rgba(185, 28, 28, 0.3);
+        }
+        
+        .btn-stop:hover {
+            background: linear-gradient(45deg, #dc2626, #b91c1c);
+            transform: translateY(-2px);
+        }
+        
+        .btn-stop:active {
+            transform: translateY(0);
+            box-shadow: 0 2px 10px rgba(185, 28, 28, 0.5);
+        }
+        
+        .status-message {
+            margin-top: 1.5rem;
+            font-size: 1rem;
+            font-weight: 600;
+            color: #6aabf1;
+            transition: color 0.3s ease;
+            min-height: 24px;
+        }
+        /* Responsive adjustments */
+        
+        @media (max-width: 768px) {
+            .countdown-title {
+                font-size: 1.75rem;
+            }
+            .timer-container {
+                flex-direction: row;
+                flex-wrap: wrap;
+                gap: 1rem;
+            }
+            .timer-box {
+                width: 100px;
+                height: 100px;
+            }
+            .timer-value {
+                font-size: 2.5rem;
+            }
+            .timer-label {
+                font-size: 0.8rem;
+            }
+            .input-group {
+                flex-direction: column;
+            }
+            .input-field-wrapper {
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="card">
+        <div class="logo-container">
+            <!-- NIBM logo placeholder -->
+            <img src="src/nibm.png" alt="NIBM Logo" class="rounded-lg" width="350px" height="150px">
+            <!-- IEEE logo placeholder -->
+            <img src="src/codex.jpg" alt="IEEE Logo" class="rounded-lg" width="150px" height="150px">
+        </div>
+
+        <h1 class="countdown-title">IEEE NIBM CodeX Hackathon</h1>
+        <p class="countdown-subtitle">Get ready to innovate! The countdown is on!</p>
+
+        <div class="timer-container">
+            <div class="timer-unit">
+                <div class="timer-box">
+                    <svg viewBox="0 0 160 160">
+                    <defs>
+                        <linearGradient id="magicGradient" x1="0%" y1="0%" x2="100%" y2="0%">
+                            <stop offset="0%" stop-color="#58a6ff" />
+                            <stop offset="50%" stop-color="#a989ff" />
+                            <stop offset="100%" stop-color="#58a6ff" />
+                        </linearGradient>
+                    </defs>
+                    <circle cx="80" cy="80" r="70" stroke="#30363d" />
+                    <circle id="hours-progress" cx="80" cy="80" r="70" stroke="url(#magicGradient)" style="stroke-dasharray: 439.8; stroke-dashoffset: 439.8;" class="animated-circle" />
+                </svg>
+                    <div id="hours" class="timer-value">00</div>
+                </div>
+                <div class="timer-label">Hours</div>
+            </div>
+            <div class="timer-unit">
+                <div class="timer-box">
+                    <svg viewBox="0 0 160 160">
+                    <defs>
+                        <linearGradient id="magicGradient2" x1="0%" y1="0%" x2="100%" y2="0%">
+                            <stop offset="0%" stop-color="#58a6ff" />
+                            <stop offset="50%" stop-color="#a989ff" />
+                            <stop offset="100%" stop-color="#58a6ff" />
+                        </linearGradient>
+                    </defs>
+                    <circle cx="80" cy="80" r="70" stroke="#30363d" />
+                    <circle id="minutes-progress" cx="80" cy="80" r="70" stroke="url(#magicGradient2)" style="stroke-dasharray: 439.8; stroke-dashoffset: 439.8;" class="animated-circle" />
+                </svg>
+                    <div id="minutes" class="timer-value">00</div>
+                </div>
+                <div class="timer-label">Minutes</div>
+            </div>
+            <div class="timer-unit">
+                <div class="timer-box">
+                    <svg viewBox="0 0 160 160">
+                    <defs>
+                        <linearGradient id="magicGradient3" x1="0%" y1="0%" x2="100%" y2="0%">
+                            <stop offset="0%" stop-color="#58a6ff" />
+                            <stop offset="50%" stop-color="#a989ff" />
+                            <stop offset="100%" stop-color="#58a6ff" />
+                        </linearGradient>
+                    </defs>
+                    <circle cx="80" cy="80" r="70" stroke="#30363d" />
+                    <circle id="seconds-progress" cx="80" cy="80" r="70" stroke="url(#magicGradient3)" style="stroke-dasharray: 439.8; stroke-dashoffset: 439.8;" class="animated-circle" />
+                </svg>
+                    <div id="seconds" class="timer-value">00</div>
+                </div>
+                <div class="timer-label">Seconds</div>
+            </div>
+        </div>
+
+        <div class="input-group">
+            <div class="input-field-container">
+                <label for="start-date" class="input-label">Hackathon Start Time</label>
+                <div class="input-field-wrapper">
+                    <div class="input-with-icon" id="start-date-container">
+                        <input type="date" id="start-date" class="input-field">
+                        <span class="input-icon">📅</span>
+                    </div>
+                    <div class="input-with-icon" id="start-time-container">
+                        <input type="time" id="start-time" class="input-field">
+                        <span class="input-icon">⏰</span>
+                    </div>
+                </div>
+            </div>
+            <div class="input-field-container">
+                <label for="end-date" class="input-label">Hackathon End Time</label>
+                <div class="input-field-wrapper">
+                    <div class="input-with-icon" id="end-date-container">
+                        <input type="date" id="end-date" class="input-field">
+                        <span class="input-icon">📅</span>
+                    </div>
+                    <div class="input-with-icon" id="end-time-container">
+                        <input type="time" id="end-time" class="input-field">
+                        <span class="input-icon">⏰</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="btn-container">
+            <button id="start-btn" class="btn btn-start">Start Countdown</button>
+            <button id="stop-btn" class="btn btn-stop">Stop</button>
+        </div>
+
+        <div id="status-message" class="status-message"></div>
+    </div>
+
+    <script>
+        // Get all the necessary DOM elements
+        const hoursEl = document.getElementById('hours');
+        const minutesEl = document.getElementById('minutes');
+        const secondsEl = document.getElementById('seconds');
+        const hoursProgress = document.getElementById('hours-progress');
+        const minutesProgress = document.getElementById('minutes-progress');
+        const secondsProgress = document.getElementById('seconds-progress');
+        const startDateInput = document.getElementById('start-date');
+        const startTimeInput = document.getElementById('start-time');
+        const endDateInput = document.getElementById('end-date');
+        const endTimeInput = document.getElementById('end-time');
+        const startBtn = document.getElementById('start-btn');
+        const stopBtn = document.getElementById('stop-btn');
+        const statusMessage = document.getElementById('status-message');
+        const startDateContainer = document.getElementById('start-date-container');
+        const startTimeContainer = document.getElementById('start-time-container');
+        const endDateContainer = document.getElementById('end-date-container');
+        const endTimeContainer = document.getElementById('end-time-container');
+
+        let countdownInterval = null;
+        const circumference = 2 * Math.PI * 70; // Circumference of the SVG circle
+
+        // Function to update the countdown
+        function updateCountdown() {
+            const now = new Date();
+            const startDateTime = new Date(`${startDateInput.value}T${startTimeInput.value}:00`);
+            const endDateTime = new Date(`${endDateInput.value}T${endTimeInput.value}:00`);
+
+            if (isNaN(startDateTime.getTime()) || isNaN(endDateTime.getTime())) {
+                // Show error if dates are invalid
+                statusMessage.textContent = "Please set a valid start and end date and time.";
+                statusMessage.style.color = '#f85149';
+                return;
+            }
+
+            // Check the current status of the hackathon
+            let timeRemaining = 0;
+
+            if (now < startDateTime) {
+                timeRemaining = startDateTime.getTime() - now.getTime();
+                statusMessage.textContent = "Countdown to the start!";
+                statusMessage.style.color = '#8b949e';
+            } else if (now < endDateTime) {
+                timeRemaining = endDateTime.getTime() - now.getTime();
+                statusMessage.textContent = "Hackathon is LIVE!";
+                statusMessage.style.color = '#238636';
+            } else {
+                // Countdown is over, reset and show message
+                stopCountdown();
+                statusMessage.textContent = "The Hackathon has ended! Congrats to the winners!";
+                statusMessage.style.color = '#8b949e';
+                return;
+            }
+
+            // Time calculations for hours, minutes and seconds
+            const hours = Math.floor(timeRemaining / (1000 * 60 * 60));
+            const minutes = Math.floor((timeRemaining % (1000 * 60 * 60)) / (1000 * 60));
+            const seconds = Math.floor((timeRemaining % (1000 * 60)) / 1000);
+
+            // Display the result, ensuring two digits
+            hoursEl.textContent = String(hours).padStart(2, '0');
+            minutesEl.textContent = String(minutes).padStart(2, '0');
+            secondsEl.textContent = String(seconds).padStart(2, '0');
+
+            // Calculate and update progress bars
+            const hoursProgressOffset = circumference * (1 - (hours % 24) / 24);
+            const minutesProgressOffset = circumference * (1 - (minutes / 60));
+            const secondsProgressOffset = circumference * (1 - (seconds / 60));
+
+            hoursProgress.style.strokeDashoffset = hoursProgressOffset;
+            minutesProgress.style.strokeDashoffset = minutesProgressOffset;
+            secondsProgress.style.strokeDashoffset = secondsProgressOffset;
+        }
+
+        // Function to start the countdown
+        function startCountdown() {
+            // Clear any existing interval
+            clearInterval(countdownInterval);
+
+            const startDate = startDateInput.value;
+            const startTime = startTimeInput.value;
+            const endDate = endDateInput.value;
+            const endTime = endTimeInput.value;
+
+            // Basic validation
+            if (!startDate || !startTime || !endDate || !endTime) {
+                statusMessage.textContent = "Please select a start and end date and time.";
+                statusMessage.style.color = '#f85149';
+                return;
+            }
+
+            const startDateTime = new Date(`${startDate}T${startTime}:00`);
+            const endDateTime = new Date(`${endDate}T${endTime}:00`);
+
+            if (endDateTime <= startDateTime) {
+                statusMessage.textContent = "End date and time must be after the start date and time.";
+                statusMessage.style.color = '#f85149';
+                return;
+            }
+
+            // Save values to localStorage for persistence
+            localStorage.setItem('hackathonStartDate', startDate);
+            localStorage.setItem('hackathonStartTime', startTime);
+            localStorage.setItem('hackathonEndDate', endDate);
+            localStorage.setItem('hackathonEndTime', endTime);
+
+            // Run the countdown immediately and then every second
+            updateCountdown();
+            countdownInterval = setInterval(updateCountdown, 1000);
+
+            // Update button and message
+            statusMessage.textContent = "Countdown started!";
+            statusMessage.style.color = '#6aabf1';
+        }
+
+        // Function to stop the countdown and reset
+        function stopCountdown() {
+            clearInterval(countdownInterval);
+            hoursEl.textContent = '00';
+            minutesEl.textContent = '00';
+            secondsEl.textContent = '00';
+            hoursProgress.style.strokeDashoffset = circumference;
+            minutesProgress.style.strokeDashoffset = circumference;
+            secondsProgress.style.strokeDashoffset = circumference;
+            statusMessage.textContent = "Countdown stopped.";
+            statusMessage.style.color = '#8b949e';
+        }
+
+        // Load saved times from localStorage on page load
+        window.onload = function() {
+            const savedStartDate = localStorage.getItem('hackathonStartDate');
+            const savedStartTime = localStorage.getItem('hackathonStartTime');
+            const savedEndDate = localStorage.getItem('hackathonEndDate');
+            const savedEndTime = localStorage.getItem('hackathonEndTime');
+
+            if (savedStartDate) {
+                startDateInput.value = savedStartDate;
+            }
+            if (savedStartTime) {
+                startTimeInput.value = savedStartTime;
+            }
+            if (savedEndDate) {
+                endDateInput.value = savedEndDate;
+            }
+            if (savedEndTime) {
+                endTimeInput.value = savedEndTime;
+            }
+
+            // If times are saved, auto-start the countdown
+            if (savedStartDate && savedStartTime && savedEndDate && savedEndTime) {
+                startCountdown();
+            }
+        };
+
+        // Add event listeners to the buttons
+        startBtn.addEventListener('click', startCountdown);
+        stopBtn.addEventListener('click', stopCountdown);
+
+        // Add click event listeners to the icon containers
+        startDateContainer.addEventListener('click', () => {
+            startDateInput.showPicker();
+        });
+
+        startTimeContainer.addEventListener('click', () => {
+            startTimeInput.showPicker();
+        });
+
+        endDateContainer.addEventListener('click', () => {
+            endDateInput.showPicker();
+        });
+
+        endTimeContainer.addEventListener('click', () => {
+            endTimeInput.showPicker();
+        });
+    </script>
+
+</body>
+
+</html>
